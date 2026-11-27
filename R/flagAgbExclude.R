@@ -123,7 +123,7 @@ flagAgbExclude <- function(x, meas_id, plot_id, tree_id, stem_id, diam, code,
   reason[keep & is.na(diam_min)] <- "AGB only: plot has no diameter threshold"
   reason[keep & gf_excl] <- "AGB only: excluded growth form"
   reason[keep & broken] <- "AGB only: broken above POM"
-  reason[keep & below_min] <- "AGB only: below diameter threshold"
+  reason[keep & below_min] <- "excluded: below diameter threshold"
   reason[repeat_meas] <- "excluded: repeat measurement of stem"
   reason[!keep & is.na(d)] <- "excluded: no diameter"
   reason[!keep & grepl("T", cd)] <- "excluded: broken below POM"
@@ -133,7 +133,9 @@ flagAgbExclude <- function(x, meas_id, plot_id, tree_id, stem_id, diam, code,
   reason[!keep & cd == ""] <- "excluded: no code"
 
   out <- x[, unique(c(meas_id, plot_id, census_id, diam, code)), drop = FALSE]
-  out$exclude <- ifelse(grepl("^excluded", reason), "AGB", "AGBD")
+  # Records kept for AGB which have a reason are excluded from AGB density
+  # only, whatever the wording of the reason
+  out$exclude <- ifelse(keep, "AGBD", "AGB")
   out$reason <- reason
   out <- out[!is.na(out$reason), , drop = FALSE]
   rownames(out) <- NULL
